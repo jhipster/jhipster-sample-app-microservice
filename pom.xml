@@ -18,10 +18,7 @@
     </parent>
 
     <properties>
-        <!--
-            Build properties
-            The spring-boot version should match the one managed by https://mvnrepository.com/artifact/tech.jhipster/jhipster-dependencies/${jhipster-dependencies.version}
-        -->
+        <!-- Build properties -->
         <maven.version>3.2.5</maven.version>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -42,9 +39,8 @@
         <hazelcast-spring.version>5.7.0</hazelcast-spring.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <jhipster-framework.version>9.5.0</jhipster-framework.version>
-        <jib-maven-plugin.architecture>amd64</jib-maven-plugin.architecture>
         <jib-maven-plugin.image>eclipse-temurin:25-jre-noble</jib-maven-plugin.image>
-        <jib-maven-plugin.version>3.5.3</jib-maven-plugin.version>
+        <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
         <lifecycle-mapping.version>1.0.0</lifecycle-mapping.version>
         <liquibase-plugin.driver/>
         <liquibase-plugin.hibernate-dialect/>
@@ -319,10 +315,6 @@
             <groupId>tools.jackson.datatype</groupId>
             <artifactId>jackson-datatype-hibernate7</artifactId>
         </dependency>
-        <dependency>
-            <groupId>tools.jackson.module</groupId>
-            <artifactId>jackson-module-jaxb-annotations</artifactId>
-        </dependency>
     </dependencies>
 
     <build>
@@ -510,8 +502,10 @@
                     <configuration>
                         <!-- Due to spring-boot repackage, without adding this property test classes are not found
                              See https://github.com/spring-projects/spring-boot/issues/6254 -->
+                        <!-- Skip integration tests with -DskipTests, which maven-failsafe-plugin 3.6+ no longer binds -->
                         <!-- Force alphabetical order to have a reproducible build -->
                         <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+                        <skipTests>${skipTests}</skipTests>
                         <runOrder>alphabetical</runOrder>
                         <includes>
                             <include>**/*IT*</include>
@@ -628,9 +622,14 @@
                     <configuration>
                         <from>
                             <image>${jib-maven-plugin.image}</image>
+                            <!-- jib:dockerBuild builds the platform of the Docker daemon, jib:build pushes an image of both. -->
                             <platforms>
                                 <platform>
-                                    <architecture>${jib-maven-plugin.architecture}</architecture>
+                                    <architecture>amd64</architecture>
+                                    <os>linux</os>
+                                </platform>
+                                <platform>
+                                    <architecture>arm64</architecture>
                                     <os>linux</os>
                                 </platform>
                             </platforms>
@@ -801,8 +800,18 @@
                         </dependency>
                         <dependency>
                             <groupId>org.liquibase.ext</groupId>
-                            <artifactId>liquibase-hibernate6</artifactId>
+                            <artifactId>liquibase-hibernate7</artifactId>
                             <version>${liquibase.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.hibernate.orm</groupId>
+                            <artifactId>hibernate-core</artifactId>
+                            <version>${hibernate.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.hibernate.orm</groupId>
+                            <artifactId>hibernate-envers</artifactId>
+                            <version>${hibernate.version}</version>
                         </dependency>
                         <dependency>
                             <groupId>jakarta.persistence</groupId>
@@ -1024,6 +1033,12 @@
             </properties>
         </profile>
         <profile>
+            <id>tls-samples</id>
+            <properties>
+                <profile.tls>,tls,tls-samples</profile.tls>
+            </properties>
+        </profile>
+        <profile>
             <id>war</id>
             <build>
                 <plugins>
@@ -1041,16 +1056,8 @@
             <id>zipkin</id>
             <dependencies>
                 <dependency>
-                    <groupId>io.micrometer</groupId>
-                    <artifactId>micrometer-tracing</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>io.micrometer</groupId>
-                    <artifactId>micrometer-tracing-bridge-brave</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>io.zipkin.reporter2</groupId>
-                    <artifactId>zipkin-reporter-brave</artifactId>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-zipkin</artifactId>
                 </dependency>
             </dependencies>
         </profile>

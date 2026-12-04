@@ -5,7 +5,7 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      // Update the VARIANT arg to pick a Java version: 17, 19
+      // Update the VARIANT arg to pick a Java version: 21, 25
       // Append -bullseye or -buster to pin to an OS version.
       // Use the -bullseye variants on local arm64/Apple Silicon.
       "VARIANT": "21-bullseye",
@@ -25,7 +25,7 @@
       },
 
       // Add the IDs of extensions you want installed when the container is created.
-      "extensions": ["vscjava.vscode-java-pack", "pivotal.vscode-boot-dev-pack", "esbenp.prettier-vscode"]
+      "extensions": ["vscjava.vscode-java-pack", "vmware.vscode-boot-dev-pack", "esbenp.prettier-vscode"]
     }
   },
 

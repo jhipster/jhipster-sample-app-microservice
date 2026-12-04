@@ -1,7 +1,8 @@
-package io.github.jhipster.sample.web.rest;
+package io.github.jhipster.sample.test.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -17,12 +18,10 @@ import org.hamcrest.TypeSafeDiagnosingMatcher;
 import org.hamcrest.TypeSafeMatcher;
 import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.MethodInterceptor;
-import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
-import org.springframework.format.support.DefaultFormattingConversionService;
-import org.springframework.format.support.FormattingConversionService;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * Utility class for testing REST controllers.
+ * Utility class for testing.
  */
 public final class TestUtil {
 
@@ -143,18 +142,6 @@ public final class TestUtil {
     }
 
     /**
-     * Create a {@link FormattingConversionService} which use ISO date format, instead of the localized one.
-     * @return the {@link FormattingConversionService}.
-     */
-    public static FormattingConversionService createFormattingConversionService() {
-        DefaultFormattingConversionService dfcs = new DefaultFormattingConversionService();
-        var registrar = new DateTimeFormatterRegistrar();
-        registrar.setUseIsoFormat(true);
-        registrar.registerFormatters(dfcs);
-        return dfcs;
-    }
-
-    /**
      * Executes a query on the EntityManager finding all stored objects.
      * @param <T> The type of objects to be searched
      * @param em The instance of the EntityManager
@@ -187,4 +174,20 @@ public final class TestUtil {
     }
 
     private TestUtil() {}
+
+    /**
+     * Serializes the properties of an object that have a value, as the body of a partial update:
+     * a null or an empty collection is not sent.
+     *
+     * @param om the application object mapper.
+     * @param object the object to serialize.
+     * @return the JSON bytes.
+     */
+    public static byte[] convertObjectToPartialUpdateBody(ObjectMapper om, Object object) {
+        return om
+            .rebuild()
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_EMPTY))
+            .build()
+            .writeValueAsBytes(object);
+    }
 }

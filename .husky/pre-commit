@@ -1,6 +1,6 @@
 if [ -z "$(which lint-staged)" ]; then
     echo 'Running package manager install'
-    ./npmw install
+    npm install
 fi
 
 lint-staged
